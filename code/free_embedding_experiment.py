@@ -37,6 +37,7 @@ python free_embeddings_experiment.py --d=4 --k=2 --enable_critical_n_search=11 \
 """
 
 import datetime
+import inspect
 import itertools
 import json
 import os
@@ -516,8 +517,13 @@ def run_experiment_base(config_params: Dict[str, Any]) -> Dict[str, Any]:
   }
 
   opt_start = time.time()
-  params_for_opt = dict(config_params)
-  params_for_opt.pop("q", None)
+  optimize_param_names = set(inspect.signature(optimize_embeddings).parameters)
+  optimize_param_names.difference_update(("experiment_data", "q"))
+  params_for_opt = {
+      name: value
+      for name, value in config_params.items()
+      if name in optimize_param_names
+  }
   opt_results = optimize_embeddings(
       experiment_data=experiment_data, q=len(qrels), **params_for_opt
   )
